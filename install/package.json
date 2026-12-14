@@ -1,0 +1,22 @@
+{
+  "name": "deepseek-harness-mobile",
+  "private": true,
+  "description": "Pinned Android/Termux installation manifest for DeepSeek Harness Mobile (dsh 0.1.0-rc.6 + 12 local 0.1.0-rc.7 patches)",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.0-rc.6"
+  },
+  "overrides": {
+    "@deepseek-ai/dsh-attachment-local": "file:deepseek-ai-dsh-attachment-local-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-client-modules": "file:deepseek-ai-dsh-client-modules-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-client-ui-directory-picker-browse": "file:deepseek-ai-dsh-client-ui-directory-picker-browse-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-client-ui-layout": "file:deepseek-ai-dsh-client-ui-layout-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-fs-local": "file:deepseek-ai-dsh-fs-local-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-host-directory-picker-browse": "file:deepseek-ai-dsh-host-directory-picker-browse-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-host-directory-picker-native": "file:deepseek-ai-dsh-host-directory-picker-native-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-sandbox": "file:deepseek-ai-dsh-sandbox-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-sandbox-local": "file:deepseek-ai-dsh-sandbox-local-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "file:deepseek-ai-dsh-session-persistence-jsonl-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-subprocess-local": "file:deepseek-ai-dsh-subprocess-local-0.1.0-rc.7.tgz",
+    "@deepseek-ai/dsh-terminal-bash": "file:deepseek-ai-dsh-terminal-bash-0.1.0-rc.7.tgz"
+  }
+}

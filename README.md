@@ -31,37 +31,55 @@ On a phone viewport (≤ 767 px) the web UI renders a single-column mobile shell
 
 ## Install
 
-1. Install the base packages and the CLI:
+1. Install the base packages in Termux (do **not** run `npm install -g @deepseek-ai/dsh` separately — the installer below installs the pinned CLI together with the Android patches):
 
    ```sh
    pkg update -y && pkg upgrade -y
    pkg install -y nodejs-lts git bash
-   npm install --global @deepseek-ai/dsh
    ```
 
-   `node-pty` (an optional native addon) may print a native-build warning on Termux — that is **expected and harmless**; the install continues.
-
-2. Copy this repository's `install/` folder onto the phone, then run the patcher:
+2. Copy this repository's `install/` folder onto the phone (make sure `package.json`, `install.sh`, and all 12 `.tgz` files are kept together), then run the installer:
 
    ```sh
    cd install
    bash install.sh
    ```
 
-   The patcher installs the mobile shell and the Android runtime patches (optional native addons, filesystem fallbacks, directory-picker timeout + retry) as local `0.1.0-rc.7` packages over the published CLI.
+   `node-pty` / `koffi` / `sharp` (optional native addons) may print native-build warnings on Termux — those are **expected and harmless**; the install continues.
+
+   The installer sets up a self-contained directory at `$HOME/.dsh-mobile` with `@deepseek-ai/dsh@0.1.0-rc.6`, pins all transitive `@deepseek-ai/dsh-*` dependencies via `package.json` `overrides` so upstream releases cannot shadow the patches, applies the 12 local `0.1.0-rc.7` Android patch tarballs directly into the flat `node_modules/` tree, and writes a `dsh-mobile` launcher into `$PREFIX/bin/`.
 
 ## Run
+
+```sh
+dsh-mobile
+```
+
+Or run it explicitly:
 
 ```sh
 export DSH_HOME="$HOME/.dsh"
 export DSH_PERMISSION_MODE=danger-full-access
 export DSH_TELEMETRY_DISABLED=1
 node --expose-internals \
-  /data/data/com.termux/files/usr/lib/node_modules/@deepseek-ai/dsh/lib/bin.js \
+  "$HOME/.dsh-mobile/node_modules/@deepseek-ai/dsh/lib/bin.js" \
   web --port 3080
 ```
 
-Open `http://127.0.0.1:3080` in the phone browser, enter your model API key on the Models page, create a session, and send a command — for example, *"run a bash command that prints the device model"*.
+Open `http://127.0.0.1:3080` in the phone browser, enter your model API key on the Models page, choose a workspace folder, and send a command — for example, *"run a bash command that prints the device model"*.
+
+### Troubleshooting: choosing a workspace folder reverts to "Choose workspace"
+
+If you previously installed with `npm install --global @deepseek-ai/dsh` or an older `install.sh`, npm either installed an unpatched upstream version or shadowed the Android patches inside `@deepseek-ai/dsh/node_modules/`. Without the Android `link(2)` fallback patch in `@deepseek-ai/dsh-session-persistence-jsonl`, Android's SELinux/FUSE rejects session log creation (`EACCES`/`EPERM`), causing the UI to silently revert the workspace selector.
+
+Fix:
+
+```sh
+npm uninstall --global @deepseek-ai/dsh
+cd install
+bash install.sh
+dsh-mobile
+```
 
 ## Security
 

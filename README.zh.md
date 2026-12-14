@@ -31,37 +31,55 @@ DeepSeek Harness 是一个本地 AI 编程 agent。这个项目是它的 **安�
 
 ## 安装
 
-1. 装基础包和 CLI：
+1. 在 Termux 中安装基础包（**不要**单独执行 `npm install -g @deepseek-ai/dsh` —— 下一步的安装脚本会统一安装锁定版本的 CLI 与安卓补丁）：
 
    ```sh
    pkg update -y && pkg upgrade -y
    pkg install -y nodejs-lts git bash
-   npm install --global @deepseek-ai/dsh
    ```
 
-   `node-pty`（一个可选原生插件）在 Termux 上可能打印一条原生编译警告 —— 这是**预期的、无害的**，安装会继续。
-
-2. 把本仓库的 `install/` 文件夹拷到手机，然后跑补丁安装器：
+2. 把本仓库完整的 `install/` 文件夹拷到手机（确保 `package.json`、`install.sh` 和 12 个 `.tgz` 文件在同一目录），然后运行安装器：
 
    ```sh
    cd install
    bash install.sh
    ```
 
-   安装器会把移动外壳和安卓运行时补丁（原生依赖可选化、文件系统回退、目录选择超时 + 重试）以本地 `0.1.0-rc.7` 包的形式覆盖到已发布的 CLI 之上。
+   `node-pty` / `koffi` / `sharp`（可选原生插件）在 Termux 上可能打印原生编译警告 —— 这是**预期的、无害的**，安装会继续。
+
+   安装器会在 `$HOME/.dsh-mobile` 创建独立目录，通过 `package.json` `overrides` 锁定 `@deepseek-ai/dsh@0.1.0-rc.6` 及其全部传递依赖（防止上游新版本覆盖补丁），把 12 个本地 `0.1.0-rc.7` 安卓补丁包直接注入扁平 `node_modules/` 树，并在 `$PREFIX/bin/` 下生成便捷启动命令 `dsh-mobile`。
 
 ## 启动
+
+```sh
+dsh-mobile
+```
+
+或者显式运行：
 
 ```sh
 export DSH_HOME="$HOME/.dsh"
 export DSH_PERMISSION_MODE=danger-full-access
 export DSH_TELEMETRY_DISABLED=1
 node --expose-internals \
-  /data/data/com.termux/files/usr/lib/node_modules/@deepseek-ai/dsh/lib/bin.js \
+  "$HOME/.dsh-mobile/node_modules/@deepseek-ai/dsh/lib/bin.js" \
   web --port 3080
 ```
 
-手机浏览器打开 `http://127.0.0.1:3080`，在 Models 页填上模型 API key，新建会话，发一条命令试试 —— 比如 *「用 bash 打印设备型号」*。
+手机浏览器打开 `http://127.0.0.1:3080`，在 Models 页填上模型 API key，选择工作区目录，发一条命令试试 —— 比如 *「用 bash 打印设备型号」*。
+
+### 排障：选择工作区目录后又自动弹回「选择工作区 / Choose workspace」
+
+如果你之前执行过 `npm install --global @deepseek-ai/dsh` 或旧版 `install.sh`，npm 会把未打补丁的上游版本留在 `@deepseek-ai/dsh/node_modules/` 中，遮蔽掉安卓补丁包。缺少 `@deepseek-ai/dsh-session-persistence-jsonl` 的 `link(2)` 硬链接回退补丁时，安卓 SELinux/FUSE 会拒绝创建会话日志（`EACCES`/`EPERM`），导致界面静默回退到「选择工作区」。
+
+修复方法：
+
+```sh
+npm uninstall --global @deepseek-ai/dsh
+cd install
+bash install.sh
+dsh-mobile
+```
 
 ## 安全
 
